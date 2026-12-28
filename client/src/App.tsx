@@ -1,6 +1,7 @@
 import { BrowserRouter, Link, Route, Routes } from "react-router";
 import CustomersPage from "./pages/CustomersPage";
 import HomePage from "./pages/HomePage";
+import AddCustomerPage from "./pages/AddCustomerPage";
 
 function App() {
   return (
@@ -9,9 +10,12 @@ function App() {
         <Link to="/">Home</Link> | <Link to="/customers">Customers</Link>
       </nav>
 
+
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/customers" element={<CustomersPage />} />
+        <Route path="/customers/new" element={<AddCustomerPage />} />
+
       </Routes>
     </BrowserRouter>
   );

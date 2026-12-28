@@ -1,0 +1,42 @@
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000/api";
+
+export interface Customer {
+  id: number;
+  name: string;
+  phone: string;
+  address: string | null;
+}
+
+export interface CustomerInput {
+  name: string;
+  phone: string;
+  address: string;
+}
+
+// Every request goes through here
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  let res: Response;
+
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      headers: { "Content-Type": "application/json" },
+      ...options,
+    });
+  } catch {
+    throw new Error("Could not reach the server.");
+  }
+
+  if (res.status === 204) return undefined as T;
+
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message);
+  return data;
+}
+
+export const getCustomers = () => request<Customer[]>("/customers");
+
+export const createCustomer = (input: CustomerInput) =>
+  request<Customer>("/customers", { method: "POST", body: JSON.stringify(input) });
+
+export const deleteCustomer = (id: number) =>
+  request<void>(`/customers/${id}`, { method: "DELETE" });
