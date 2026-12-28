@@ -64,6 +64,25 @@ function App() {
     }
   }
 
+  async function handleDelete(customer: Customer) {
+  if (!window.confirm(`Delete ${customer.name}?`)) return;
+  setError("");
+
+  try {
+    const res = await fetch(`${API_URL}/${customer.id}`, { method: "DELETE" });
+
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.message);
+      return;
+    }
+
+    setCustomers(await getCustomers());
+  } catch {
+    setError("Could not reach the server.");
+  }
+}
+
   return (
     <main>
       <h1>Customers</h1>
@@ -81,12 +100,13 @@ function App() {
       {!loading && !error && customers.length === 0 && <p>No customers yet.</p>}
 
       <ul>
-        {customers.map((customer) => (
-          <li key={customer.id}>
-            {customer.name} - {customer.phone}
-          </li>
-        ))}
-      </ul>
+  {customers.map((customer) => (
+    <li key={customer.id}>
+      {customer.name} - {customer.phone}{" "}
+      <button onClick={() => handleDelete(customer)}>Delete</button>
+    </li>
+  ))}
+</ul>
     </main>
   );
 }
