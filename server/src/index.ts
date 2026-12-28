@@ -59,6 +59,27 @@ app.post("/api/customers", async (req, res) => {
   res.status(201).json({ id: result.insertId, name, phone, address: address ?? null });
 });
 
+app.put("/api/customers/:id", async (req, res) => {
+  const { name, phone, address }: CustomerInput = req.body ?? {};
+
+  if (!name || !phone) {
+    res.status(400).json({ message: "Name and phone are required" });
+    return;
+  }
+
+  const [result] = await db.query<ResultSetHeader>(
+    "UPDATE customers SET name = ?, phone = ?, address = ? WHERE id = ?",
+    [name, phone, address ?? null, req.params.id]
+  );
+
+  if (result.affectedRows === 0) {
+    res.status(404).json({ message: "Customer not found" });
+    return;
+  }
+
+  res.json({ id: Number(req.params.id), name, phone, address: address ?? null });
+});
+
 app.listen(3000, () => {
   console.log("Server running at http://localhost:3000");
 });
