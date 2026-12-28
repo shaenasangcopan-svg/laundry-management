@@ -33,15 +33,16 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   return data;
 }
 
-export const getCustomers = () => request<Customer[]>("/customers");
+export const getCustomers = (search = "") =>
+  request<Customer[]>(`/customers?search=${encodeURIComponent(search)}`);
+
+export const getCustomer = (id: number) => request<Customer>(`/customers/${id}`);
 
 export const createCustomer = (input: CustomerInput) =>
   request<Customer>("/customers", { method: "POST", body: JSON.stringify(input) });
 
-export const deleteCustomer = (id: number) =>
-  request<void>(`/customers/${id}`, { method: "DELETE" });
-
-export const getCustomer = (id: number) => request<Customer>(`/customers/${id}`);
-
 export const updateCustomer = (id: number, input: CustomerInput) =>
   request<Customer>(`/customers/${id}`, { method: "PUT", body: JSON.stringify(input) });
+
+export const deleteCustomer = (id: number) =>
+  request<void>(`/customers/${id}`, { method: "DELETE" });
