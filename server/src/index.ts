@@ -81,6 +81,18 @@ app.put("/api/customers/:id", async (req, res) => {
 });
 
 app.delete("/api/customers/:id", async (req, res) => {
+  // 1. Check for laundry first
+  const [laundries] = await db.query<RowDataPacket[]>(
+    "SELECT id FROM laundries WHERE customerId = ? LIMIT 1",
+    [req.params.id]
+  );
+
+  if (laundries.length > 0) {
+    res.status(400).json({ message: "Cannot delete: this customer still has laundry" });
+    return;
+  }
+
+  // 2. Then delete the customer
   const [result] = await db.query<ResultSetHeader>(
     "DELETE FROM customers WHERE id = ?",
     [req.params.id]

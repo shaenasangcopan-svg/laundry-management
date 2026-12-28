@@ -5,3 +5,17 @@ CREATE TABLE customers (
   address VARCHAR(255),
   createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE laundries (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  customerId INT NOT NULL,
+  serviceType VARCHAR(50) NOT NULL,
+  weightKg DECIMAL(5,2) NOT NULL,
+  pricePerKg DECIMAL(8,2) NOT NULL,
+  totalPrice DECIMAL(10,2) NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'Received',
+  isPaid BOOLEAN NOT NULL DEFAULT FALSE,
+  dueDate DATE,
+  createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (customerId) REFERENCES customers(id)
+);
