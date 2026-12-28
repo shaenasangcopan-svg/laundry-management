@@ -40,3 +40,8 @@ export const createCustomer = (input: CustomerInput) =>
 
 export const deleteCustomer = (id: number) =>
   request<void>(`/customers/${id}`, { method: "DELETE" });
+
+export const getCustomer = (id: number) => request<Customer>(`/customers/${id}`);
+
+export const updateCustomer = (id: number, input: CustomerInput) =>
+  request<Customer>(`/customers/${id}`, { method: "PUT", body: JSON.stringify(input) });

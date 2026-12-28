@@ -2,6 +2,7 @@ import { BrowserRouter, Link, Route, Routes } from "react-router";
 import CustomersPage from "./pages/CustomersPage";
 import HomePage from "./pages/HomePage";
 import AddCustomerPage from "./pages/AddCustomerPage";
+import EditCustomerPage from "./pages/EditCustomerPage";
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/customers" element={<CustomersPage />} />
         <Route path="/customers/new" element={<AddCustomerPage />} />
+        <Route path="/customers/:id/edit" element={<EditCustomerPage />} />
 
       </Routes>
     </BrowserRouter>
