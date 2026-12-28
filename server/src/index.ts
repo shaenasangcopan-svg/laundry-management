@@ -1,5 +1,4 @@
-import type { RowDataPacket } from "mysql2";
-
+import type { ResultSetHeader, RowDataPacket } from "mysql2";
 interface Customer extends RowDataPacket {
   id: number;
   name: string;
@@ -8,10 +7,18 @@ interface Customer extends RowDataPacket {
   createdAt: Date;
 }
 
+interface CustomerInput {
+  name?: string;
+  phone?: string;
+  address?: string;
+}
+
 import express from "express";
 import { db } from "./db";
 
 const app = express();
+app.use(express.json());
+
 
 app.get("/api/health", (req, res) => {
   res.json({ message: "Hello from Laundry" });
@@ -34,6 +41,22 @@ app.get("/api/customers/:id", async (req, res) => {
   }
 
   res.json(rows[0]);
+});
+
+app.post("/api/customers", async (req, res) => {
+  const { name, phone, address }: CustomerInput = req.body ?? {};
+
+  if (!name || !phone) {
+    res.status(400).json({ message: "Name and phone are required" });
+    return;
+  }
+
+  const [result] = await db.query<ResultSetHeader>(
+    "INSERT INTO customers (name, phone, address) VALUES (?, ?, ?)",
+    [name, phone, address ?? null]
+  );
+
+  res.status(201).json({ id: result.insertId, name, phone, address: address ?? null });
 });
 
 app.listen(3000, () => {
