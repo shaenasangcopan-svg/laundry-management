@@ -80,6 +80,20 @@ app.put("/api/customers/:id", async (req, res) => {
   res.json({ id: Number(req.params.id), name, phone, address: address ?? null });
 });
 
+app.delete("/api/customers/:id", async (req, res) => {
+  const [result] = await db.query<ResultSetHeader>(
+    "DELETE FROM customers WHERE id = ?",
+    [req.params.id]
+  );
+
+  if (result.affectedRows === 0) {
+    res.status(404).json({ message: "Customer not found" });
+    return;
+  }
+
+  res.status(204).send();
+});
+
 app.listen(3000, () => {
   console.log("Server running at http://localhost:3000");
 });
