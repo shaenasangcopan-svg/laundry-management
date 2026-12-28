@@ -13,7 +13,7 @@ interface CustomerInput {
   address?: string;
 }
 
-import express from "express";
+import express, { type NextFunction, type Request, type Response } from "express";
 import { db } from "./db";
 
 const app = express();
@@ -105,6 +105,11 @@ app.delete("/api/customers/:id", async (req, res) => {
 
   res.status(204).send();
 });
+
+app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+  console.error(err);
+  res.status(500).json({ message: "Something went wrong on the server" });
+}); 
 
 app.listen(3000, () => {
   console.log("Server running at http://localhost:3000");
