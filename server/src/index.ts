@@ -25,8 +25,14 @@ app.get("/api/health", (req, res) => {
 });
 
 app.get("/api/customers", async (req, res) => {
-    const [rows] = await db.query("SELECT * FROM customers");
-    res.json(rows);
+  const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
+
+  const [rows] = await db.query<Customer[]>(
+    "SELECT * FROM customers WHERE name LIKE ? OR phone LIKE ? ORDER BY name",
+    [`%${search}%`, `%${search}%`]
+  );
+
+  res.json(rows);
 });
 
 app.get("/api/customers/:id", async (req, res) => {
