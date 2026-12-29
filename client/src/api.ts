@@ -55,3 +55,19 @@ export interface DashboardSummary {
 }
 
 export const getDashboard = () => request<DashboardSummary>("/dashboard");
+
+export interface Laundry {
+  id: number;
+  customerId: number;
+  serviceType: string;
+  weightKg: string;
+  pricePerKg: string;
+  totalPrice: string;
+  status: string;
+  isPaid: number;
+  dueDate: string | null;
+  createdAt: string;
+}
+
+export const getCustomerLaundries = (id: number) =>
+  request<Laundry[]>(`/customers/${id}/laundries`);

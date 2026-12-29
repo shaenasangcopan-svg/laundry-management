@@ -22,7 +22,7 @@ function HomePage() {
       {error && <p>{error}</p>}
 
       {summary && (
-        <ul>
+       <ul className="cards">
           <li>Customers: {summary.totalCustomers}</li>
           <li>Total laundry: {summary.totalLaundry}</li>
           <li>Ready for pickup: {summary.readyLaundry}</li>

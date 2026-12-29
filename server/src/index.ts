@@ -1,4 +1,10 @@
+import cors from "cors";
+import express, { type NextFunction, type Request, type Response } from "express";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
+import { db } from "./db";
+
+// ---------- Types ----------
+
 interface Customer extends RowDataPacket {
   id: number;
   name: string;
@@ -20,19 +26,52 @@ interface DashboardSummary extends RowDataPacket {
   unpaidTotal: string;
 }
 
-import express, { type NextFunction, type Request, type Response } from "express";
-import { db } from "./db";
-import cors from "cors";
+interface Laundry extends RowDataPacket {
+  id: number;
+  customerId: number;
+  serviceType: string;
+  weightKg: string;
+  pricePerKg: string;
+  totalPrice: string;
+  status: string;
+  isPaid: number;
+  dueDate: Date | null;
+  createdAt: Date;
+}
+
+// ---------- Validation ----------
+
+function validateCustomer(input: CustomerInput): string | null {
+  if (typeof input.name !== "string" || !input.name.trim()) {
+    return "Name is required";
+  }
+  if (input.name.trim().length > 100) {
+    return "Name must be 100 characters or less";
+  }
+  if (typeof input.phone !== "string" || !/^09\d{9}$/.test(input.phone.trim())) {
+    return "Phone must be 11 digits and start with 09";
+  }
+  if (input.address != null && (typeof input.address !== "string" || input.address.length > 255)) {
+    return "Address must be 255 characters or less";
+  }
+  return null;
+}
+
+// ---------- App setup ----------
 
 const app = express();
+const PORT = process.env.PORT ?? 3000;
+
 app.use(cors());
 app.use(express.json());
-
 
 app.get("/api/health", (req, res) => {
   res.json({ message: "Hello from Laundry" });
 });
 
+// ---------- Customers ----------
+
+// List and search
 app.get("/api/customers", async (req, res) => {
   const search = typeof req.query.search === "string" ? req.query.search.trim() : "";
 
@@ -44,6 +83,7 @@ app.get("/api/customers", async (req, res) => {
   res.json(rows);
 });
 
+// Get one
 app.get("/api/customers/:id", async (req, res) => {
   const [rows] = await db.query<Customer[]>(
     "SELECT * FROM customers WHERE id = ?",
@@ -58,33 +98,55 @@ app.get("/api/customers/:id", async (req, res) => {
   res.json(rows[0]);
 });
 
-app.post("/api/customers", async (req, res) => {
-  const { name, phone, address }: CustomerInput = req.body ?? {};
+// Get all laundry of one customer
+app.get("/api/customers/:id/laundries", async (req, res) => {
+  const [rows] = await db.query<Laundry[]>(
+    "SELECT * FROM laundries WHERE customerId = ? ORDER BY createdAt DESC",
+    [req.params.id]
+  );
 
-  if (!name || !phone) {
-    res.status(400).json({ message: "Name and phone are required" });
+  res.json(rows);
+});
+
+// Create
+app.post("/api/customers", async (req, res) => {
+  const input: CustomerInput = req.body ?? {};
+  const problem = validateCustomer(input);
+
+  if (problem) {
+    res.status(400).json({ message: problem });
     return;
   }
+
+  const name = input.name?.trim();
+  const phone = input.phone?.trim();
+  const address = input.address?.trim() || null;
 
   const [result] = await db.query<ResultSetHeader>(
     "INSERT INTO customers (name, phone, address) VALUES (?, ?, ?)",
-    [name, phone, address ?? null]
+    [name, phone, address]
   );
 
-  res.status(201).json({ id: result.insertId, name, phone, address: address ?? null });
+  res.status(201).json({ id: result.insertId, name, phone, address });
 });
 
+// Update
 app.put("/api/customers/:id", async (req, res) => {
-  const { name, phone, address }: CustomerInput = req.body ?? {};
+  const input: CustomerInput = req.body ?? {};
+  const problem = validateCustomer(input);
 
-  if (!name || !phone) {
-    res.status(400).json({ message: "Name and phone are required" });
+  if (problem) {
+    res.status(400).json({ message: problem });
     return;
   }
 
+  const name = input.name?.trim();
+  const phone = input.phone?.trim();
+  const address = input.address?.trim() || null;
+
   const [result] = await db.query<ResultSetHeader>(
     "UPDATE customers SET name = ?, phone = ?, address = ? WHERE id = ?",
-    [name, phone, address ?? null, req.params.id]
+    [name, phone, address, req.params.id]
   );
 
   if (result.affectedRows === 0) {
@@ -92,9 +154,10 @@ app.put("/api/customers/:id", async (req, res) => {
     return;
   }
 
-  res.json({ id: Number(req.params.id), name, phone, address: address ?? null });
+  res.json({ id: Number(req.params.id), name, phone, address });
 });
 
+// Delete
 app.delete("/api/customers/:id", async (req, res) => {
   // 1. Check for laundry first
   const [laundries] = await db.query<RowDataPacket[]>(
@@ -121,6 +184,8 @@ app.delete("/api/customers/:id", async (req, res) => {
   res.status(204).send();
 });
 
+// ---------- Dashboard ----------
+
 app.get("/api/dashboard", async (req, res) => {
   const [rows] = await db.query<DashboardSummary[]>(`
     SELECT
@@ -133,11 +198,13 @@ app.get("/api/dashboard", async (req, res) => {
   res.json(rows[0]);
 });
 
+// ---------- Error handler (keep this last) ----------
+
 app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
   console.error(err);
   res.status(500).json({ message: "Something went wrong on the server" });
-}); 
+});
 
-app.listen(3000, () => {
-  console.log("Server running at http://localhost:3000");
+app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
 });

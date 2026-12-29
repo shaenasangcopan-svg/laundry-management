@@ -63,6 +63,7 @@ function CustomersPage() {
         {customers.map((customer) => (
           <li key={customer.id}>
             {customer.name} - {customer.phone}{" "}
+            <Link to={`/customers/${customer.id}`}>View</Link>{" "}
             <Link to={`/customers/${customer.id}/edit`}>Edit</Link>{" "}
             <button onClick={() => handleDelete(customer)}>Delete</button>
           </li>
