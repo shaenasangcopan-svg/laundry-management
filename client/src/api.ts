@@ -71,3 +71,30 @@ export interface Laundry {
 
 export const getCustomerLaundries = (id: number) =>
   request<Laundry[]>(`/customers/${id}/laundries`);
+
+export interface LaundryWithCustomer extends Laundry {
+  customerName: string;
+}
+
+export const getLaundries = () => request<LaundryWithCustomer[]>("/laundries");
+
+export const deleteLaundry = (id: number) =>
+  request<void>(`/laundries/${id}`, { method: "DELETE" });
+
+export interface LaundryInput {
+  customerId: number;
+  serviceType: string;
+  weightKg: number;
+  pricePerKg: number;
+  status: string;
+  isPaid: boolean;
+  dueDate: string | null;
+}
+
+export const getLaundry = (id: number) => request<LaundryWithCustomer>(`/laundries/${id}`);
+
+export const createLaundry = (input: LaundryInput) =>
+  request<LaundryWithCustomer>("/laundries", { method: "POST", body: JSON.stringify(input) });
+
+export const updateLaundry = (id: number, input: LaundryInput) =>
+  request<LaundryWithCustomer>(`/laundries/${id}`, { method: "PUT", body: JSON.stringify(input) });

@@ -86,3 +86,29 @@ li a:first-of-type {
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 12px;
 }
+
+li button {
+  background: #b91c1c;
+}
+
+label {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+label input,
+label select {
+  flex: none;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+label input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+}
