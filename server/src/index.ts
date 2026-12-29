@@ -13,6 +13,13 @@ interface CustomerInput {
   address?: string;
 }
 
+interface DashboardSummary extends RowDataPacket {
+  totalCustomers: number;
+  totalLaundry: number;
+  readyLaundry: number;
+  unpaidTotal: string;
+}
+
 import express, { type NextFunction, type Request, type Response } from "express";
 import { db } from "./db";
 import cors from "cors";
@@ -112,6 +119,18 @@ app.delete("/api/customers/:id", async (req, res) => {
   }
 
   res.status(204).send();
+});
+
+app.get("/api/dashboard", async (req, res) => {
+  const [rows] = await db.query<DashboardSummary[]>(`
+    SELECT
+      (SELECT COUNT(*) FROM customers) AS totalCustomers,
+      (SELECT COUNT(*) FROM laundries) AS totalLaundry,
+      (SELECT COUNT(*) FROM laundries WHERE status = 'Ready') AS readyLaundry,
+      (SELECT COALESCE(SUM(totalPrice), 0) FROM laundries WHERE isPaid = FALSE) AS unpaidTotal
+  `);
+
+  res.json(rows[0]);
 });
 
 app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {

@@ -46,3 +46,12 @@ export const updateCustomer = (id: number, input: CustomerInput) =>
 
 export const deleteCustomer = (id: number) =>
   request<void>(`/customers/${id}`, { method: "DELETE" });
+
+export interface DashboardSummary {
+  totalCustomers: number;
+  totalLaundry: number;
+  readyLaundry: number;
+  unpaidTotal: string;
+}
+
+export const getDashboard = () => request<DashboardSummary>("/dashboard");
