@@ -120,3 +120,51 @@ laundryRouter.post("/", async (req, res) => {
 
   res.status(201).json(await findLaundry(result.insertId));
 });
+
+
+// Update
+laundryRouter.put("/:id", async (req, res) => {
+  const input = readInput(req.body);
+  const problem = validateLaundry(input);
+
+  if (problem) {
+    res.status(400).json({ message: problem });
+    return;
+  }
+
+  if (!(await customerExists(input.customerId))) {
+    res.status(400).json({ message: "This customer does not exist" });
+    return;
+  }
+
+  const totalPrice = Math.round(input.weightKg * input.pricePerKg * 100) / 100;
+
+  const [result] = await db.query<ResultSetHeader>(
+    `UPDATE laundries
+     SET customerId = ?, serviceType = ?, weightKg = ?, pricePerKg = ?, totalPrice = ?, status = ?, isPaid = ?, dueDate = ?
+     WHERE id = ?`,
+    [input.customerId, input.serviceType, input.weightKg, input.pricePerKg, totalPrice, input.status, input.isPaid, input.dueDate, req.params.id]
+  );
+
+  if (result.affectedRows === 0) {
+    res.status(404).json({ message: "Laundry not found" });
+    return;
+  }
+
+  res.json(await findLaundry(req.params.id));
+});
+
+// Delete
+laundryRouter.delete("/:id", async (req, res) => {
+  const [result] = await db.query<ResultSetHeader>(
+    "DELETE FROM laundries WHERE id = ?",
+    [req.params.id]
+  );
+
+  if (result.affectedRows === 0) {
+    res.status(404).json({ message: "Laundry not found" });
+    return;
+  }
+
+  res.status(204).send();
+});
