@@ -2,6 +2,7 @@ import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { db } from "./db";
+import { laundryRouter } from "./laundries";
 
 // ---------- Types ----------
 
@@ -184,6 +185,9 @@ app.delete("/api/customers/:id", async (req, res) => {
   res.status(204).send();
 });
 
+// ---------- Laundry ----------
+
+app.use("/api/laundries", laundryRouter);
 // ---------- Dashboard ----------
 
 app.get("/api/dashboard", async (req, res) => {
